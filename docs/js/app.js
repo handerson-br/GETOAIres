@@ -26,17 +26,24 @@
   GE.companyInfo = companyInfo;
 
   /* ---------- estrutura (barra lateral) ---------- */
+  const collapsed = () => { try { return localStorage.getItem('getoaires:ui:collapsed') === '1'; } catch (e) { return false; } };
+  acts.collapse = () => {
+    const app = $('.app'), on = app.classList.toggle('collapsed');
+    try { localStorage.setItem('getoaires:ui:collapsed', on ? '1' : '0'); } catch (e) { /* ignora */ }
+    const b = $('[data-act=collapse]'); b.title = on ? 'Expandir menu' : 'Recolher menu'; b.setAttribute('aria-label', b.title);
+  };
   function shell() {
-    document.getElementById('root').innerHTML = `<div class="app">
+    document.getElementById('root').innerHTML = `<div class="app ${collapsed() ? 'collapsed' : ''}">
       <aside class="sidebar" id="sidebar" aria-label="Menu principal">
-        <div class="brand"><span class="brand-mark">${ic('calcheck')}</span><span>GETOAIres</span></div>
+        <div class="brand"><span class="brand-mark">${ic('calcheck')}</span><span class="brand-name">GETOAIres</span></div>
         <nav class="nav" id="nav">
-          <a href="#/painel" data-nav="painel">${ic('home')}Painel</a>
-          <a href="#/empresas" data-nav="empresas">${ic('building')}Empresas</a>
-          <a href="#/regras" data-nav="regras">${ic('shield')}Regras trabalhistas</a>
-          <a href="#/dados" data-nav="dados">${ic('database')}Dados e backup</a>
+          <a href="#/painel" data-nav="painel" title="Painel">${ic('home')}<span>Painel</span></a>
+          <a href="#/empresas" data-nav="empresas" title="Empresas">${ic('building')}<span>Empresas</span></a>
+          <a href="#/assistente" data-nav="assistente" title="Assistente">${ic('sparkle')}<span>Assistente</span></a>
+          <a href="#/regras" data-nav="regras" title="Regras trabalhistas">${ic('shield')}<span>Regras trabalhistas</span></a>
+          <a href="#/dados" data-nav="dados" title="Dados e backup">${ic('database')}<span>Dados e backup</span></a>
         </nav>
-        <div class="sidebar-foot" id="ws"></div>
+        <div class="sidebar-foot"><button class="nav-btn" data-act="collapse" aria-label="Recolher menu" title="Recolher menu">${ic('panel')}<span>Recolher menu</span></button><div id="ws" style="display:contents"></div></div>
       </aside>
       <div class="main">
         <header class="topbar"><button class="btn ghost icon-only" data-act="menu" aria-label="Abrir menu">${ic('menu')}</button><b>GETOAIres</b></header>
@@ -48,7 +55,7 @@
     const cur = S.current(), list = S.workspaces();
     $('#ws').innerHTML = `<div class="menu-wrap" style="width:100%">
       <button class="ws-switch" data-menu aria-haspopup="true" aria-expanded="false"><span class="ws-avatar">${esc(cur.name.slice(0, 1).toUpperCase())}</span>
-        <span style="min-width:0;flex:1"><div class="ws-name">${esc(cur.name)}</div><div class="ws-sub">Espaço de trabalho</div></span>${ic('chevron', 'sm')}</button>
+        <span class="ws-meta" style="min-width:0;flex:1"><div class="ws-name">${esc(cur.name)}</div><div class="ws-sub">Espaço de trabalho</div></span>${ic('chevron', 'sm')}</button>
       <div class="menu up left" style="width:100%">${list.map((w) => `<button class="item" data-act="ws-switch" data-id="${w.id}" ${w.id === cur.id ? 'aria-current="true"' : ''} data-close-menu>${esc(w.name)}</button>`).join('')}
         <div class="sep"></div><button class="item" data-act="ws-new" data-close-menu>${ic('plus', 'sm')}Novo espaço de trabalho</button></div></div>
       <p class="hint" style="padding:0 4px">Os dados ficam neste navegador. Faça backup em <a href="#/dados">Dados e backup</a>.</p>`;
@@ -71,7 +78,7 @@
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
     const name = parts[0] || 'painel';
     const page = pages[name] || pages.painel;
-    const navKey = { painel: 'painel', empresas: 'empresas', empresa: 'empresas', escala: 'empresas', regras: 'regras', dados: 'dados' }[name] || 'painel';
+    const navKey = { painel: 'painel', empresas: 'empresas', empresa: 'empresas', escala: 'empresas', regras: 'regras', dados: 'dados', assistente: 'assistente' }[name] || 'painel';
     document.querySelectorAll('[data-nav]').forEach((a) => { if (a.dataset.nav === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('#view').innerHTML = page(parts.slice(1));
     if (page.after) page.after(parts.slice(1));

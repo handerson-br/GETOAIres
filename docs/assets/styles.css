@@ -181,3 +181,26 @@ table.grid { width: 100%; border-collapse: separate; border-spacing: 0; min-widt
 }
 .legend .sw.cell { width: auto; min-width: 34px; height: auto; }
 .legend > span { display: inline-flex; align-items: center; }
+/* menu lateral recolhível */
+.nav-btn { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius); color: var(--ink-2); font-weight: 550; background: none; border: 0; cursor: pointer; width: 100%; text-align: left; }
+.nav-btn:hover { background: var(--canvas); color: var(--ink); }
+.nav-btn .icon { transition: transform .2s; }
+.app { transition: grid-template-columns .18s ease; }
+@media (min-width: 881px) {
+  .app.collapsed { grid-template-columns: 68px minmax(0, 1fr); }
+  .app.collapsed .sidebar { padding: 16px 10px; align-items: center; }
+  .app.collapsed .nav, .app.collapsed .sidebar-foot { align-items: center; width: 100%; }
+  .app.collapsed .nav a span, .app.collapsed .nav-btn span, .app.collapsed .brand-name, .app.collapsed .ws-meta, .app.collapsed .sidebar-foot .hint, .app.collapsed .ws-switch > .icon { display: none; }
+  .app.collapsed .nav a, .app.collapsed .nav-btn { justify-content: center; padding: 10px; width: 44px; }
+  .app.collapsed .nav-btn .icon { transform: scaleX(-1); }
+  .app.collapsed .brand { padding: 4px 0 12px; justify-content: center; }
+  .app.collapsed .ws-switch { padding: 6px; width: auto; justify-content: center; }
+  .app.collapsed .ws-switch + .menu, .app.collapsed .menu.up { min-width: 230px; }
+}
+.adv-tip { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line-2); align-items: flex-start; }
+.adv-tip:last-child { border-bottom: 0; }
+.adv-tip .ai { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.adv-tip.bad .ai { background: var(--danger-soft); color: var(--danger); } .adv-tip.warn .ai { background: var(--warn-soft); color: var(--warn); }
+.adv-tip.info .ai { background: var(--brand-soft); color: var(--brand-ink); } .adv-tip.ok .ai { background: var(--ok-soft); color: var(--ok); }
+.adv-tip .body { flex: 1; min-width: 0; } .adv-tip .body p { color: var(--ink-2); margin-top: 2px; }
+.adv-tip .row { margin-top: 8px; }
