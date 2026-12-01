@@ -204,3 +204,4 @@ table.grid { width: 100%; border-collapse: separate; border-spacing: 0; min-widt
 .adv-tip.info .ai { background: var(--brand-soft); color: var(--brand-ink); } .adv-tip.ok .ai { background: var(--ok-soft); color: var(--ok); }
 .adv-tip .body { flex: 1; min-width: 0; } .adv-tip .body p { color: var(--ink-2); margin-top: 2px; }
 .adv-tip .row { margin-top: 8px; }
+.input.time { min-width: 138px; }

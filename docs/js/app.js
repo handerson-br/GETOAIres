@@ -153,7 +153,7 @@
 
   /* ---------- assistente "Nova empresa" ---------- */
   acts.wizard = () => {
-    const W = { step: 0, name: '', rule: 'transicao', activity: 'Comércio', days: [0, 1, 2, 3, 4, 5], open: '08:00', close: '20:00', half: {}, mode: 'cobrir', min: 2, count: 6, names: '' };
+    const W = { step: 0, name: '', rule: 'transicao', activity: 'Comércio', days: [0, 1, 2, 3, 4, 5], open: '08:00', close: '20:00', half: {}, breakMin: 60, mode: 'cobrir', min: 2, count: 6, names: '' };
     const need = () => Math.max(1, Math.ceil(W.min * W.days.length / 5));
     const bars = () => [0, 1, 2].map((i) => `<i class="${i <= W.step ? 'on' : ''}"></i>`).join('');
     const body = () => {
@@ -164,7 +164,8 @@
           <label class="choice"><input type="radio" name="rule" value="definitiva" ${W.rule === 'definitiva' ? 'checked' : ''}><span><b>Definitiva</b><br><span class="small muted">A partir de 16/12/2027</span></span><span class="big">40h</span></label></div>
         <div class="field"><label for="w-act">Qual é a atividade?</label><select class="select" id="w-act">${['Comércio', 'Serviços', 'Alimentação', 'Indústria'].map((a) => `<option ${W.activity === a ? 'selected' : ''}>${a}</option>`).join('')}</select></div></div>`;
       if (W.step === 1) return `<div class="stack"><div class="field"><span class="label">Dias de funcionamento</span><div class="pills">${U.WD.map((w, i) => `<label class="pill"><input type="checkbox" data-d="${i}" ${W.days.includes(i) ? 'checked' : ''}><span>${w}</span></label>`).join('')}</div></div>
-        <div class="row"><div class="field"><label for="w-o">Abre às</label><input class="input time" type="time" id="w-o" value="${W.open}"></div><div class="field"><label for="w-c">Fecha às</label><input class="input time" type="time" id="w-c" value="${W.close}"></div></div>
+        <div class="row"><div class="field"><label for="w-o">A empresa abre às</label><input class="input time" type="time" id="w-o" value="${W.open}"></div><div class="field"><label for="w-c">A empresa fecha às</label><input class="input time" type="time" id="w-c" value="${W.close}"></div></div>
+        <div class="field"><label for="w-b">Intervalo de almoço</label><select class="select" id="w-b">${[30, 45, 60, 90, 120].map((m) => `<option value="${m}" ${W.breakMin === m ? 'selected' : ''}>${m < 60 ? m + ' minutos' : m % 60 ? '1h30' : m / 60 + 'h'}</option>`).join('')}</select><span class="hint">“Fecha às” é o fim do expediente da empresa. O almoço é este intervalo, que você pode detalhar depois em Funcionamento.</span></div>
         ${[5, 6].filter((d) => W.days.includes(d)).map((d) => `<div class="choice" style="cursor:default"><label class="check grow"><input type="checkbox" data-half="${d}" ${W.half[d] ? 'checked' : ''}><span><b>${U.WD_LONG[d]} é meio expediente</b><br><span class="small muted">As horas que faltam são compensadas nos outros dias.</span></span></label>
           ${W.half[d] ? `<span class="field"><label class="small" for="h-${d}">Fecha às</label><input class="input time" type="time" id="h-${d}" data-hc="${d}" value="${W.half[d]}"></span>` : ''}</div>`).join('')}</div>`;
       return `<div class="stack"><div class="field"><span class="label">Como montar a escala?</span>
@@ -177,7 +178,7 @@
     };
     const collect = (m) => {
       if (W.step === 0) { W.name = m.q('#w-name').value; W.rule = (m.q('[name=rule]:checked') || {}).value || W.rule; W.activity = m.q('#w-act').value; }
-      if (W.step === 1) { W.days = m.qa('[data-d]').filter((x) => x.checked).map((x) => +x.dataset.d); W.open = m.q('#w-o').value; W.close = m.q('#w-c').value; m.qa('[data-hc]').forEach((x) => { W.half[x.dataset.hc] = x.value; }); }
+      if (W.step === 1) { W.days = m.qa('[data-d]').filter((x) => x.checked).map((x) => +x.dataset.d); W.open = m.q('#w-o').value; W.close = m.q('#w-c').value; W.breakMin = +m.q('#w-b').value; m.qa('[data-hc]').forEach((x) => { W.half[x.dataset.hc] = x.value; }); }
       if (W.step === 2) { W.mode = (m.q('[name=mode]:checked') || {}).value; W.min = Math.max(1, +m.q('#w-min').value || 1); W.count = Math.max(1, +m.q('#w-cnt').value || 1); W.names = m.q('#w-names').value; }
     };
     let m;
@@ -205,7 +206,7 @@
 
   async function finishWizard(W) {
     const c = M.newCompany(W.name.trim());
-    c.openWeekdays = W.days.slice(); c.openTime = W.open; c.closeTime = W.close;
+    c.openWeekdays = W.days.slice(); c.openTime = W.open; c.closeTime = W.close; c.breakMin = W.breakMin;
     Object.keys(W.half).forEach((d) => { if (W.days.includes(+d)) c.dayConfig[d] = { half: true, hours: +U.hoursBetween(W.open, W.half[d]).toFixed(2), close: W.half[d] }; });
     const sec = M.addSector(c, W.activity === 'Comércio' ? 'Operacional' : W.activity);
     const role = M.addRole(c, 'Equipe', sec.id);

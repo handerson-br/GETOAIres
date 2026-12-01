@@ -335,6 +335,9 @@
       const minRest = (ctx.labor.minInterjornadaHours ?? 11) * 60;
       if (rest < minRest) add('warning', 'INTERJORNADA', `${e.name}: intervalo de ${U.fmtH(rest / 60)} entre jornadas (mínimo ${U.fmtH(minRest / 60)}).`, { employeeId: e.id });
     });
+    { const bm = ctx.breakMin ?? 60, dmax = Math.max(0, ...ctx.employees.map((e) => hoursWeek(ctx, e, 0) / Math.max(1, daysPerWeek(e))));
+      if (dmax > 6 && bm < 60) add('warning', 'INTERVALO_REDUZIDO', `Intervalo de ${bm} min com jornada acima de 6h. O mínimo legal é 1h; reduzir só com autorização e acordo coletivo.`);
+      if (bm > 120) add('warning', 'INTERVALO_EXCESSIVO', `Intervalo de ${U.fmtH(bm / 60)} é maior que o máximo de 2h previsto em lei, salvo acordo.`); }
     Object.keys(over).forEach((ei) => {
       const lst = over[ei], mx = Math.max(...lst.map((x) => x[1])), wk = lst.map((x) => x[0]).join(', ');
       const half = lst.some((x) => x[2]);
@@ -365,9 +368,12 @@
       });
     }
     const daily = Math.max(0, ...ctx.employees.map((e) => hoursWeek(ctx, e, 0) / Math.max(1, daysPerWeek(e))));
+    const bm = ctx.breakMin ?? 60, bmTxt = bm % 60 === 0 ? `${bm / 60}h` : bm === 90 ? '1h30' : `${bm} min`;
+    const lunchAt = (fixed, startMin) => U.minToHM(fixed ? U.hm(fixed) : Math.round((startMin + (daily * 60) / 2) / 5) * 5);
+    const abS = oh, feS = ch - daily * 60 - bm;
     const info = {
-      AB: { label: 'Abertura', time: `${U.minToHM(oh)}–${U.minToHM(oh + daily * 60 + 60)}`, desc: `${U.fmtH(daily)} de trabalho + 1h de pausa` },
-      FE: { label: 'Fechamento', time: `${U.minToHM(ch - daily * 60 - 60)}–${U.minToHM(ch)}`, desc: `${U.fmtH(daily)} de trabalho + 1h de pausa` },
+      AB: { label: 'Abertura', time: `${U.minToHM(abS)}–${U.minToHM(abS + daily * 60 + bm)}`, desc: `${U.fmtH(daily)} de trabalho + ${bmTxt} de intervalo (almoço às ${lunchAt(ctx.lunchAB, abS)})` },
+      FE: { label: 'Fechamento', time: `${U.minToHM(feS)}–${U.minToHM(ch)}`, desc: `${U.fmtH(daily)} de trabalho + ${bmTxt} de intervalo (almoço às ${lunchAt(ctx.lunchFE, feS)})` },
     };
     const halves = Object.entries(ctx.dayConfig).filter(([, c]) => c && c.half);
     if (halves.length) {

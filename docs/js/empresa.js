@@ -156,10 +156,16 @@
   /* ---------------- Funcionamento ---------------- */
   function funcionamento(c) {
     return `<div class="stack" style="max-width:760px"><div class="card card-pad"><h2 style="margin-bottom:4px">Dias e horários</h2><p class="muted small" style="margin-bottom:14px">Defina quando a empresa abre. Em dias de meio expediente, as horas que faltam são compensadas nos demais dias de cada funcionário.</p>
-      <div class="row" style="margin-bottom:14px"><div class="field"><label for="f-o">Abre às</label><input class="input time" type="time" id="f-o" value="${c.openTime}"></div><div class="field"><label for="f-c">Fecha às</label><input class="input time" type="time" id="f-c" value="${c.closeTime}"></div></div>
-      <div class="table-wrap"><table class="t"><thead><tr><th>Dia</th><th>Funciona</th><th>Meio expediente</th><th>Fecha às</th></tr></thead><tbody>
+      <div class="row" style="margin-bottom:14px"><div class="field"><label for="f-o">A empresa abre às</label><input class="input time" type="time" id="f-o" value="${c.openTime}"></div><div class="field"><label for="f-c">A empresa fecha às</label><input class="input time" type="time" id="f-c" value="${c.closeTime}"></div></div>
+      <div class="notice info" style="margin-bottom:14px">${ic('info')}<span>“Fecha às” é o fim do expediente da empresa, não o almoço. O intervalo de almoço dos funcionários você define no cartão abaixo.</span></div>
+      <div class="table-wrap"><table class="t"><thead><tr><th>Dia</th><th>Funciona</th><th>Meio expediente</th><th>Fecha às (só no meio expediente)</th></tr></thead><tbody>
       ${U.WD_LONG.map((n, d) => { const h = (c.dayConfig || {})[d] || {}; return `<tr><td>${n}</td><td><input type="checkbox" class="f-open" data-d="${d}" ${c.openWeekdays.includes(d) ? 'checked' : ''} aria-label="${n}: funciona"></td>
         <td><input type="checkbox" class="f-half" data-d="${d}" ${h.half ? 'checked' : ''} aria-label="${n}: meio expediente"></td><td><input class="input time f-close" type="time" data-d="${d}" value="${h.close || '12:00'}" aria-label="${n}: fecha às"></td></tr>`; }).join('')}</tbody></table></div>
+      <div style="margin-top:14px"><button class="btn primary" data-act="func-save" data-cid="${c.id}">Salvar funcionamento</button></div></div>
+      <div class="card card-pad"><h2 style="margin-bottom:4px">Intervalo de almoço</h2><p class="muted small" style="margin-bottom:14px">Tempo de pausa dentro da jornada. A lei prevê de 1h a 2h quando a jornada passa de 6h, e 15 min entre 4h e 6h.</p>
+      <div class="form-grid"><div class="field"><label for="f-b">Duração do intervalo</label><select class="select" id="f-b">${[15, 30, 45, 60, 90, 120].map((m) => `<option value="${m}" ${(c.breakMin ?? 60) === m ? 'selected' : ''}>${m < 60 ? m + ' minutos' : m % 60 ? '1h30' : m / 60 + 'h'}</option>`).join('')}</select></div><div></div>
+      <div class="field"><label for="f-la">Almoço de quem abre (opcional)</label><input class="input time" type="time" id="f-la" value="${c.lunchAB || ''}"><span class="hint">Em branco: o sistema põe no meio do turno.</span></div>
+      <div class="field"><label for="f-lf">Almoço de quem fecha (opcional)</label><input class="input time" type="time" id="f-lf" value="${c.lunchFE || ''}"><span class="hint">Em branco: o sistema põe no meio do turno.</span></div></div>
       <div style="margin-top:14px"><button class="btn primary" data-act="func-save" data-cid="${c.id}">Salvar funcionamento</button></div></div>
       <div class="card card-pad"><h2 style="margin-bottom:4px">Feriados e dias fechados</h2><p class="muted small" style="margin-bottom:12px">Nessas datas a empresa fica fechada e ninguém é escalado.</p>
       <div class="row" style="margin-bottom:10px"><input class="input time" style="width:150px" type="date" id="hol-d" aria-label="Data do feriado"><button class="btn" data-act="hol-add" data-cid="${c.id}">Adicionar data</button></div>
@@ -174,6 +180,7 @@
     const dc = {};
     document.querySelectorAll('.f-half').forEach((x) => { const d = +x.dataset.d; if (x.checked && open.includes(d)) { const close = document.querySelector(`.f-close[data-d="${d}"]`).value; dc[d] = { half: true, hours: +U.hoursBetween(o, close).toFixed(2), close }; } });
     c.openWeekdays = open; c.openTime = o; c.closeTime = cl; c.dayConfig = dc;
+    c.breakMin = +document.getElementById('f-b').value; c.lunchAB = document.getElementById('f-la').value; c.lunchFE = document.getElementById('f-lf').value;
     c.roles.forEach((r) => { for (let d = 0; d < 7; d++) { if (!open.includes(d)) c.coverage[r.id][d] = [0, 0]; } });
     S.save(); GE.rerender(); ui.toast('Funcionamento salvo. Recalcule as escalas existentes para aplicar.');
   };

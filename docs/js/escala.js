@@ -70,7 +70,7 @@
   }
   function legend(a) {
     const i = a.shiftInfo;
-    return `<div class="legend">${['AB', 'FE', 'MD'].filter((k) => i[k]).map((k) => `<span><span class="sw cell ${k}" style="display:inline-block;height:auto;cursor:default">${k}</span>${i[k].label} ${i[k].time}</span>`).join('')}
+    return `<div class="legend">${['AB', 'FE', 'MD'].filter((k) => i[k]).map((k) => `<span><span class="sw cell ${k}" style="display:inline-block;height:auto;cursor:default">${k}</span><span>${i[k].label} ${i[k].time}<br><span class="small muted">${esc(i[k].desc)}</span></span></span>`).join('')}
       <span><span class="sw cell OFF" style="display:inline-block;height:auto;cursor:default">Folga</span>Dia de descanso</span><span><span class="sw cell locked" style="display:inline-block;height:auto;cursor:default;background:#fff;border:1px solid var(--line)">&nbsp;</span>Ajuste manual</span>
       <span class="muted">Clique em um dia para trocar trabalho e folga. O sistema revalida na hora.</span></div>`;
   }

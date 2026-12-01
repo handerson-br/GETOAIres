@@ -84,7 +84,7 @@
   /* ---------------------------------------------------------------- modelo: cadastro → motor */
   const model = {
     newCompany(name) {
-      return { id: store.nextId(), name, openWeekdays: [0, 1, 2, 3, 4, 5], openTime: '08:00', closeTime: '20:00', holidays: [], dayConfig: {},
+      return { id: store.nextId(), name, openWeekdays: [0, 1, 2, 3, 4, 5], openTime: '08:00', closeTime: '20:00', breakMin: 60, lunchAB: '', lunchFE: '', holidays: [], dayConfig: {},
         sectors: [], roles: [], coverage: {}, employees: [], schedules: [], createdAt: Date.now() };
     },
     addSector(c, name) { const s = { id: store.nextId(), name }; c.sectors.push(s); return s; },
@@ -106,7 +106,7 @@
       const cov = {}; c.roles.forEach((r) => { cov[r.id] = {}; for (let d = 0; d < 7; d++) cov[r.id][d] = (c.coverage[r.id] || {})[d] || [0, 0]; });
       const dayConfig = {}; Object.keys(c.dayConfig || {}).forEach((k) => { dayConfig[Number(k)] = c.dayConfig[k]; });
       const ctx = E.makeContext({ start, weeks, employees: emps.map((e) => ({ ...e })), roles, coverage: cov, labor: data.labor,
-        holidays: c.holidays || [], openWeekdays: c.openWeekdays, openTime: c.openTime, closeTime: c.closeTime, dayConfig });
+        holidays: c.holidays || [], openWeekdays: c.openWeekdays, openTime: c.openTime, closeTime: c.closeTime, breakMin: c.breakMin ?? 60, lunchAB: c.lunchAB || '', lunchFE: c.lunchFE || '', dayConfig });
       if (locked) {
         const idx = {}; ctx.employees.forEach((e, i) => { idx[e.id] = i; });
         Object.keys(locked).forEach((key) => {
